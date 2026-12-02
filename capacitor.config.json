@@ -1,0 +1,7 @@
+{
+  "appId": "com.pustakakode.app",
+  "appName": "Pustaka Kode",
+  "webDir": "www",
+  "backgroundColor": "#24332f",
+  "android": { "allowMixedContent": false }
+}

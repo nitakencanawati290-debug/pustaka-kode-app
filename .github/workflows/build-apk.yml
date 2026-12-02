@@ -1,0 +1,61 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Pasang dependensi
+        run: npm install
+
+      - name: Buat proyek Android
+        run: npx cap add android
+
+      - name: Buat ikon dan splash
+        run: |
+          if [ -f assets/icon-only.png ]; then
+            npx capacitor-assets generate --android
+          fi
+
+      - name: Salin web ke Android
+        run: npx cap sync android
+
+      - name: Build APK debug
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Ganti nama APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk pustaka-kode.apk
+
+      - name: Unggah artefak
+        uses: actions/upload-artifact@v4
+        with:
+          name: pustaka-kode-apk
+          path: pustaka-kode.apk
+
+      - name: Rilis di GitHub (khusus tag v*)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: pustaka-kode.apk
